@@ -2,8 +2,8 @@
 class UIButtons {
     constructor(){
 
-        this.disabledVersion = 'assets/ui/disabled-v2.png';
-
+        this.disabledVersion = 'assets/ui/disabled-v4.png';
+        
         this.input = createInput('5', 'number');
         this.input.parent("game-container");
         this.input.position(1492, 136);
@@ -20,8 +20,8 @@ class UIButtons {
         this.input.input(() => {
           let value = Number(this.input.value()); // LIMIT FPS TO 1-60
 
-          if (value > 60) {
-            this.input.value('60');
+          if (value > 20) {
+            this.input.value('20');
           }
           if (value < 1) {
             this.input.value('1');
@@ -31,6 +31,7 @@ class UIButtons {
 
         this.nextButton = createImg('assets/ui/next.png', 'next'); 
         this.nextButton.parent("game-container");
+        this.nextButton.enabledVersion = 'assets/ui/next.png';
         this.nextButton.position(1550,780);
         this.nextButton.size(30,30); 
         this.nextButton.style('cursor', 'pointer');
@@ -47,7 +48,7 @@ class UIButtons {
       
         this.backButton = createImg('assets/ui/back.png', 'back');
         this.backButton.parent("game-container");
-        this.backButton.position(320,780);
+        this.backButton.position(320,780); 
         this.backButton.size(30,30); 
         this.backButton.style('cursor', 'pointer');
         this.backButton.mousePressed(back);
@@ -67,7 +68,10 @@ class UIButtons {
         this.removeButton.style('cursor', 'pointer');
         this.removeButton.isDisabled = false;
         this.removeButton.enabledVersion = 'assets/ui/remove.png';
-        this.removeButton.mousePressed(removeFrame);
+        this.removeButton.mousePressed(() => {
+          removeFrame();
+          this.removeClicked = true;
+        });
         this.removeButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -84,7 +88,10 @@ class UIButtons {
         this.shuffleButton.style('cursor', 'pointer');
         this.shuffleButton.isDisabled = false;
         this.shuffleButton.enabledVersion = 'assets/ui/shuffle.png';
-        this.shuffleButton.mousePressed(shuffleFrame);
+        this.shuffleButton.mousePressed(() => {
+          shuffleFrame();
+          this.shuffleClicked = true;
+        });
         this.shuffleButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -102,7 +109,10 @@ class UIButtons {
         this.resetButton.isDisabled = false;
         this.resetButton.enabledVersion = 'assets/ui/reset.png';
         this.resetButton.disabledVersion = 'assets/ui/reset-disabled.png';
-        this.resetButton.mousePressed(resetFrame);
+        this.resetButton.mousePressed(() => {
+          resetFrame();
+          this.resetClicked = true;
+        });
         this.resetButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -155,7 +165,10 @@ class UIButtons {
         this.galleryButton.style('cursor', 'pointer');
         this.galleryButton.isDisabled = false;
         this.galleryButton.enabledVersion = 'assets/ui/gallery.png';
-        this.galleryButton.mousePressed(() => display="gallery");
+        this.galleryButton.mousePressed(() => {
+          display="gallery";
+          this.galleryClicked = true;
+        });
         this.galleryButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -172,7 +185,10 @@ class UIButtons {
         this.animationButton.style('cursor', 'pointer');
         this.animationButton.isDisabled = false;
         this.animationButton.enabledVersion = 'assets/ui/animate.png';
-        this.animationButton.mousePressed(() => display="animation"); 
+        this.animationButton.mousePressed(() => {
+          display="animation";
+          this.animationClicked = true;
+        }); 
         this.animationButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -184,6 +200,7 @@ class UIButtons {
 
         this.phase1Button = createImg('assets/ui/phase.png', '1');
         this.phase1Button.parent("game-container");
+        this.phase1Button.enabledVersion = 'assets/ui/phase-checked.png';
         this.phase1Button.position(850,20);
         this.phase1Button.size(33, 40);
         this.phase1Button.style('cursor', 'pointer');
@@ -274,7 +291,7 @@ class UIButtons {
         
         setButtonState(
             this.nextButton,
-            null,
+            this.nextButton.enabledVersion,
             null,
             this.nextButton.isDisabled,
         );
@@ -299,24 +316,25 @@ class UIButtons {
             this.pauseButton.disabledVersion,
             this.pauseButton.isDisabled,
         );
+
         }
 
 }
 
-
 function setButtonState(button, enabledVersion, disabledVersion, isDisabled){
-  if (isDisabled){
-      if (disabledVersion !== null){
-        button.attribute('src', disabledVersion);
-      }
-      button.style('pointer-events', 'none');
-      button.style('cursor', 'default');
-  
+    if (button.wasDisabled === isDisabled) return;
+
+    button.wasDisabled = isDisabled;
+
+    if (isDisabled){
+        button.attribute("src", disabledVersion);
+        button.style("pointer-events", "none");
+        button.style("cursor", "default");
     } else {
-      if (enabledVersion !== null){
-        button.attribute('src', enabledVersion);
-      }
-      button.style('pointer-events', 'auto');
-      button.style('cursor', 'pointer');
-  }
+        button.attribute("src", enabledVersion);
+        button.style("pointer-events", "auto");
+        button.style("cursor", "pointer");
+    }
 }
+
+

@@ -25,15 +25,15 @@ class Slider {
     this.snapTo = snapTo ?? null;
     this.clickableTrack = clickableTrack;
     this.isHovering = false;
-    this.isEnabled = false; 
+    this.isEnabled = true; 
   }
 
   mousePressed() {
     // CHECK IF MOUSE IS ON THUMB
 
-  //  if (!this.isEnabled){
-  //    return;
-  //  }
+    if (!this.isEnabled){
+      return;
+    }
 
     let mx = realMouseX;
     let my = realMouseY; 
@@ -71,10 +71,10 @@ class Slider {
   }
 
   update() {
-  //  if (!this.isEnabled){
-  //    this.isDragging = false;
-  //    return;
-  //  }
+    if (!this.isEnabled){
+      this.isDragging = false;
+      return;
+    }
     
     if (this.isDragging) {
       let targetX = realMouseX;
@@ -92,8 +92,7 @@ class Slider {
       // RESISTANCE / WEIGHT
       let speed = targetX - this.sliderX;
 
-      this.sliderX +=
-        speed * this.weight * (deltaTime / 16.67);
+      this.sliderX += speed * this.weight * (deltaTime / 16.67);
     }
   }
 
@@ -101,8 +100,11 @@ class Slider {
     let mx = realMouseX;
     let my = realMouseY; 
 
+    let track = this.isEnabled ? trackUI : trackUIDisabled;
+    let thumb = this.isEnabled ? thumbUI : thumbUIDisabled;
+
     // TRACK
-    image(trackUI, this.sliderMin, this.sliderY - 10, this.sliderMax - this.sliderMin, 20);
+    image(track, this.sliderMin, this.sliderY - 10, this.sliderMax - this.sliderMin, 20);
 
     // THUMB
     let onThumb =
@@ -111,17 +113,14 @@ class Slider {
       my > this.sliderY - 25 &&
       my < this.sliderY + 25;
 
-//    if (onThumb && !this.isHovering){
-//      hoverSFX.stop();
-//      hoverSFX.play();
-//    }
-    
-//    this.isHovering = onThumb;
-
-    if (onThumb || this.isDragging) {
+    if (this.isEnabled && (onThumb || this.isDragging)) {
       image(thumbUIHovered, this.sliderX - 35, this.sliderY - 25, 70, 50);
+      cursor(HAND);
     } else {
-      image(thumbUI, this.sliderX - 35, this.sliderY - 25, 70, 50);
+      image(thumb, this.sliderX - 35, this.sliderY - 25, 70, 50);
+      cursor(ARROW);
     }
+
+    noTint();
   }
 }

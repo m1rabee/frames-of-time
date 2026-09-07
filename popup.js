@@ -116,17 +116,32 @@ let prompt3 = [
     option1: "Yes, because the animation always ends at one point.",
     target1: 1,
     option2: "No, because loops aren't meant to end. They need to be escaped.",
-    target2: 2,
+    target2: 3,
     end: null,
   }, // 0
 
   {
-    end: "But you repeat the animation again and again, don't you? Doesn't that mean he technically doesn't end his loop because the loop restarts over and over again?",
+    text: "But you repeat the animation again and again, don't you?",
+    next: 2,
   }, // 1
 
   {
-    end: "Getting philosophical here, I see. Technically, he does reach the end of his loop every time. He doesn't escape it, yes, but he reaches the end because he never stops in the middle.",
+    end: "Doesn't that mean he technically doesn't end his loop because the loop restarts over and over again?",
   }, // 2
+
+  {
+    text: "Getting philosophical here, I see.",
+    next: 4,
+  }, // 3
+  
+  {
+    text: "Technically, he does reach the end of his loop every time. ",
+    next: 5,
+  }, // 4
+
+  {
+    end: "He doesn't escape it, yes, but he reaches the end because he never stops in the middle.",
+  }, // 5
 
 ];
 
@@ -173,7 +188,7 @@ let prompt5 = [
     question: "Does it look like he's moving?",
     option1: "Yes, even though he looks weird.",
     target1: 1,
-    option2: "No, because I already understand how frames work",
+    option2: "No, because I already understand how frames work.",
     target2: 1,
   }, // 0
 
@@ -364,13 +379,62 @@ let prompt10 = [
 
 let reflection = [];
 
+let finalAnswer = "";
+
+let finale = [
+  {
+    showFinalAnswer: true,
+  }
+];
+
+let prompt11 = [
+  {
+    text: "The End.",
+  }, // 0
+
+  {
+    text: "I hope you enjoyed experiencing time and motion with Fred!",
+  }, // 1
+
+  {
+    text: "Poet Rumi once said that patience is not sitting and waiting, it is foreseeing.",
+  }, // 2
+
+  {
+    text: "It is looking at the thorn and seeing the rose, looking at the night and seeing the day.",
+  }, // 3
+
+  {
+    end: "Do you agree?",
+  }, // 4
+
+];
+
 class PopUp{
     constructor(prompts){
+        this.overlay = createDiv();
+        this.overlay.parent("game-container");
+        this.overlay.position(0, 0);
+        this.overlay.size(1920, 1080);
+        this.overlay.style("position", "absolute");
+        this.overlay.style("background", "rgba(0,0,0,0.5)");
+        this.overlay.style("z-index", "100");
+
         this.popUpDisplay = createImg('assets/ui/pop-up-v2.png');
         this.popUpDisplay.parent("game-container");
         this.popUpDisplay.position(600, 200);
         this.popUpDisplay.size(715, 388);
+        this.popUpDisplay.mousePressed(() => {
+          if (this.isReflection){
+            this.advanceReflection();
+          }
+        });   
 
+        this.textInputDecor = createImg('assets/ui/text-input-v1.png');
+        this.textInputDecor.parent("game-container");
+        this.textInputDecor.position(850, 425);
+        this.textInputDecor.size(200, 50);
+        
         this.prompts = prompts;
         this.current = 0;
 
@@ -414,10 +478,27 @@ class PopUp{
         this.endP.style("font-family", "DotGothic16");
         this.endP.style("font-size", "28px");
 
+        this.finaleP = createP();
+        this.finaleP.parent("game-container");
+        this.finaleP.position(725, 300);
+        this.finaleP.style("color", "#dcdcdc");
+        this.finaleP.style("align", "center");
+        this.finaleP.style("width", "500px");
+        this.finaleP.style("font-family", "DotGothic16");
+        this.finaleP.style("font-size", "40px");
+
         this.textInput = createInput();
+        this.textInput.attribute("placeholder", "type here")
         this.textInput.parent("game-container");
-        this.textInput.position(900, 450);
-        this.textInput.size(100);
+        this.textInput.position(880, 427);
+        this.textInput.size(200);
+        this.textInput.style('background', 'transparent');
+        this.textInput.style('border', 'none');
+        this.textInput.style('outline', 'none');
+        this.textInput.style('color', '#502031');
+        this.textInput.style('font-size', '28px');
+        this.textInput.style('font-family', "DotGothic16");
+        
         this.textInput.elt.onkeydown = (e) => {
           console.log(e.key);
           if (e.key === "Enter"){
@@ -442,7 +523,7 @@ class PopUp{
           }
         });
 
-        this.exitButton = createImg('assets/ui/exit-V2.png');
+        this.exitButton = createImg('assets/ui/exit-v2.png');
         this.exitButton.parent("game-container");
         this.exitButton.position(1240, 245);
         this.exitButton.style('cursor', 'pointer');
@@ -450,10 +531,24 @@ class PopUp{
         this.exitButton.isDisabled = false;
         this.exitButton.mousePressed(exitPopUp); 
 
+        this.popUpDisplay.style("z-index", "101");
+        this.questionP.style("z-index", "101");
+        this.option1P.style("z-index", "101");
+        this.option2P.style("z-index", "101");
+        this.textP.style("z-index", "101");
+        this.endP.style("z-index", "101");
+        this.finaleP.style("z-index", "101");
+        this.textInputDecor.style("z-index", "101");
+        this.textInput.style("z-index", "101");
+        this.exitButton.style("z-index", "101");
+
+        this.isReflection = false;
+
         this.hide();
     }
 
     show(){
+        this.overlay.show();
         this.popUpDisplay.show();
         this.questionP.show();
         this.option1P.show();
@@ -461,14 +556,16 @@ class PopUp{
         this.endP.show();
         this.exitButton.show();
         this.textP.show();
+        this.textInputDecor.show();
         this.textInput.show();
+        this.finaleP.show();
         
         this.update();
     }
 
     hide(){
         this.current = 0;
-      
+        this.overlay.hide();
         this.popUpDisplay.hide();
         this.questionP.hide();
         this.option1P.hide();
@@ -476,30 +573,41 @@ class PopUp{
         this.endP.hide();
         this.exitButton.hide();
         this.textP.hide();
+        this.textInputDecor.hide();
         this.textInput.hide();
+        this.finaleP.hide();
     }
 
     update(){
-        let prompt = this.prompts[this.current];
-
-        let popUpDone = (prompt.end != null);
         
         if (this.isReflection){
-          let r = reflection[this.current];
+          let r = this.prompts[this.current];
+
+          console.log("Reflection mode");
+          console.log(r);
+          console.log(r.answer);
 
           if (!r) return;
 
+          this.popUpDisplay.style('cursor', 'pointer');
+
           this.questionP.show();
           this.questionP.html(r.question);
+          console.log(this.questionP.html());
 
           this.option1P.show();
-          this.option1P.html(">" + r.answer);
+          this.option1P.html(r.answer);
+          this.option1P.style('pointer-events', 'none');
+          this.option1P.style('cursor', 'default');
+          console.log(this.option1P.html());
 
           this.option2P.hide();    
 
           return;
         }
  
+        let prompt = this.prompts[this.current];
+        let popUpDone = (prompt.end != null || prompt.showFinalAnswer);
 
         this.exitButton.isDisabled = !popUpDone;
         if (this.exitButton.isDisabled){
@@ -511,8 +619,10 @@ class PopUp{
         }
 
         if (prompt.input){
+          this.textInputDecor.show();
           this.textInput.show();
         } else {
+          this.textInputDecor.hide();
           this.textInput.hide();
         }
         
@@ -537,11 +647,18 @@ class PopUp{
             this.option2P.hide();
         }
 
-        if (prompt.end) {
+        if (prompt.end){
           this.endP.show();
           this.endP.html(prompt.end);
         } else {
           this.endP.hide();
+        }
+
+        if (prompt.showFinalAnswer){
+          this.finaleP.show();
+          this.finaleP.html(finalAnswer);
+        } else {
+          this.finaleP.hide();
         }
 
         if (prompt.text){
@@ -567,7 +684,6 @@ class PopUp{
         } else {
             this.current = prompt.target2;
         };
-
 
         this.update();
     }
@@ -597,12 +713,9 @@ class PopUp{
       let prompt = this.prompts[this.current];
       let answer = this.textInput.value().trim().toLowerCase();
 
-      reflection.push({
-        question: prompt.question,
-        answer: answer,
-      })
+      finalAnswer = answer; 
 
-      if (answer == prompt.correctAnswer.toLowerCase()){
+      if (answer.toLowerCase() == prompt.correctAnswer.toLowerCase()){
         this.current = prompt.correct;
       } else {
         this.current = prompt.wrong;
@@ -610,4 +723,12 @@ class PopUp{
       
       this.update();
     }
+
+    showReflection() {
+      this.isReflection = true;
+      this.current = 0;
+      this.show();
+      this.textInputDecor.hide();
+      this.textInput.hide();
+}
 }

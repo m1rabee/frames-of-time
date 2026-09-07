@@ -9,6 +9,8 @@ function preload() {
   
   bgHomepage = loadImage("assets/homepage.jpg");
   bg = loadImage("assets/overlay.png");
+  
+  mainBGM = loadSound("assets/sounds/angevin-b.mp3");
 }
 function setup() {
     let canvas = createCanvas(1920, 1080);
@@ -16,6 +18,28 @@ function setup() {
     
     scaleGame();
     menu = new homepageButtons();
+
+    creatorP = createP();
+    creatorP.position(470, 190);
+    creatorP.size(900);
+    creatorP.parent("game-container");
+
+    creatorP.style("text-align", "center");
+    creatorP.style("color", "#502031");
+    creatorP.style("font-family", "IM Fell English");
+    creatorP.style("font-size", "30px");
+
+    experienceP = createP();
+    experienceP.position(470, 220);
+    experienceP.size(900);
+    experienceP.parent("game-container");
+
+    experienceP.style("text-align", "center");
+    experienceP.style("color", "#502031");
+    experienceP.style("font-family", "IM Fell English");
+    experienceP.style("font-size", "30px");
+
+    backgroundMusic();
 }
 
 function draw() {
@@ -40,24 +64,24 @@ function draw() {
         menu.button2.hide();
         menu.button3.hide();
         menu.button4.show();
+        creatorP.show();
+        experienceP.hide();
 
         image(bg, 360, 100, 1100, 700);
-        textSize(30);
-        textAlign(CENTER);
-        text("A patron of all things weird, trance-like, and miserably profound. Through art and technology, I try very very hard to make sense of things that don’t make much much sense. Uncomfortable thoughts become poetry, embarrassing desires become video essays, and, well, in this case, fears of being left behind became an interactive web experience about the illusion of time and perception.", 470, 240, 900);
-        text("I wanted to cope with being delayed in college. I wanted to cope with feeling stuck. I wanted to cope with not achieving great things at my age. I wanted to believe, wholeheartedly, not just with hope or wishful thinking, that we are all moving at our own pace, and, well, what better way to convince myself than to take lessons from Immanuel Kant himself?", 470, 470, 900);
+        creatorP.html("A patron of all things weird, trance-like, and miserably profound. Through art and technology, I try very very hard to make sense of things that don’t make much much sense. Uncomfortable thoughts become poetry, embarrassing desires become video essays, and, well, in this case, fears of being left behind became an interactive web experience about the illusion of time and perception. <br> <br> I wanted to cope with being delayed in college. I wanted to cope with feeling stuck. I wanted to cope with not achieving great things at my age. I wanted to believe, wholeheartedly, not just with hope or wishful thinking, that we are all moving at our own pace, and, well, what better way to convince myself than to take lessons from Immanuel Kant himself?");
+    
     } else if (currentPage === "experience"){
         menu.button1.hide();
         menu.button2.hide();
         menu.button3.hide();
         menu.button4.show();
+        experienceP.show();
+        creatorP.hide();
         
         image(bg, 360, 100, 1100, 700);
         textSize(30);
         textAlign(CENTER);
-        text("Frames of Time is a combination of all the heavy research I’ve done for a subject I felt an odd attachment to even before I felt like I was racing with time itself.", 470, 250, 900);
-        text("It is an interactive web exploration of time and animation, how the two subjects meet at illusion and change, and what perception has to do with all of them.", 470, 360, 900);
-        text("Essentially, animation becomes a medium to explain why time sometimes feels slow or fast or still, why our individual experiences defy the theory that time is linear, and why there seems to be discrepancies between different realities.", 470, 470, 900);
+        experienceP.html("Frames of Time is a combination of all the heavy research I’ve done for a subject I felt an odd attachment to even before I felt like I was racing with time itself. <br> <br> It is an interactive web exploration of time and animation, how the two subjects meet at illusion and change, and what perception has to do with all of them. <br> <br> Essentially, animation becomes a medium to explain why time sometimes feels slow or fast or still, why our individual experiences defy the theory that time is linear, and why there seems to be discrepancies between different realities.");
     }
 
 }
@@ -76,11 +100,21 @@ function start(){
 
 function exit(){
     currentPage = "menu";
+    experienceP.hide();
+    creatorP.hide();
 }
 
 function windowResized(){
     scaleGame();
 }
+
+function backgroundMusic(){
+    userStartAudio();
+
+    mainBGM.loop();
+    mainBGM.setVolume(0.2);
+}
+
 
 class homepageButtons {
     constructor (){
