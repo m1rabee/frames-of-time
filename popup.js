@@ -425,8 +425,12 @@ class PopUp{
         this.popUpDisplay.position(600, 200);
         this.popUpDisplay.size(715, 388);
         this.popUpDisplay.mousePressed(() => {
+          let prompt = this.prompts[this.current];
+
           if (this.isReflection){
             this.advanceReflection();
+          } else if (prompt.end != null){
+            exitPopUp();
           }
         });   
 
@@ -690,6 +694,11 @@ class PopUp{
 
     advance(){
       let prompt = this.prompts[this.current];
+
+      if (prompt.end != null){
+        exitPopUp();
+        return;
+      }
 
       if (prompt.next != null){
         this.current = prompt.next;
