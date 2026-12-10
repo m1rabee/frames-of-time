@@ -23,6 +23,7 @@ let rotation = 0;
 let phenakistoscopeGIF;
 let thumbUIDisabled, trackUIDisabled;
 let currentBGM = null;
+var sliderMoved = false;
 
 async function preload() {
   // LOAD ANIMATION FRAMES 
@@ -86,6 +87,8 @@ function setup() {
     origFrames = frames.slice(); // DISPLAYS ORIGINAL (CHRONOLOGICAL) FRAMES FOR RESET BUTTON 
     
     ui = new UIButtons();
+    setIdleTarget();
+
     slider = new Slider();
     popup1 = new PopUp(prompt1);
     popup2 = new PopUp(prompt2);
@@ -102,16 +105,22 @@ function setup() {
     popup11 = new PopUp(prompt11);
 
     storyP = createP();
-    storyP.position(420, 690);
-    storyP.size(1100);
+    storyP.position(415, 690);
+    storyP.style("width", "1100px");
+    storyP.style("height", "100px");
     storyP.parent("game-container");
+
+    storyP.style("display", "flex");
+    storyP.style("align-items", "center");
+    storyP.style("justify-content", "center");
 
     storyP.style("text-align", "center");
     storyP.style("color", "#502031");
-    storyP.style("font-family", "IM Fell English");
-    storyP.style("font-size", "35px");
+    storyP.style("font-family", "Iosevka Charon Mono");
+    storyP.style("font-size", "31px");
 
     backgroundMusic();
+    startIdleTimer();
 }
 
 function draw() {
@@ -156,6 +165,11 @@ function draw() {
 
     if (index === 0){
         ui.nextButton.isDisabled = false;
+        ui.backButton.isDisabled = true;
+    }
+
+    if (index >= 1){
+       ui.backButton.isDisabled = false;
     }
 
     if (index >= 0 && index <=58){
@@ -279,6 +293,7 @@ function draw() {
     if (index >= 11){
         ui.playButton.isDisabled = false;
         ui.pauseButton.isDisabled = false;
+        slider.weight = Number(ui.input.value())/100;
     }
 
     if (index === 12){
@@ -373,6 +388,10 @@ function draw() {
         ui.nextButton.isDisabled = !ui.removeClicked; // enable next when remove button is clicked
     }
 
+    if (index === 79){   
+        ui.nextButton.isDisabled = !ui.galleryClicked; // enable next when remove button is clicked
+    }
+
     if (index >= 80){
         ui.nextButton.isDisabled = false;
         ui.resetButton.isDisabled = false;
@@ -417,9 +436,13 @@ function draw() {
 
     if (index >= 119){
         slider.isEnabled = true;
-        if (slider.sliderX >= 900){
-            ui.nextButton.isDisabled = false;
-        }
+    }
+
+    if (index === 119 || index === 125 || index === 132){
+      ui.nextButton.isDisabled = true;
+      if (sliderMoved){
+          ui.nextButton.isDisabled = false;
+      }
     }
 
     if (index >= 125){
@@ -450,8 +473,8 @@ function draw() {
     textAlign(CENTER);
     noStroke();
     fill('#502031');
-    textFont('IM Fell English');
-    text("Frame Count: " + frames.length, 440, 140);
+    textFont('Iosevka Charon Mono');
+    text("Frame Count: " + frames.length, 460, 145);
     
     ui.update();
 
@@ -479,6 +502,8 @@ function draw() {
         }
     }
 
+    updateIdleTarget();
+    updateIdleCue();
     slider.render();
     }
 
@@ -599,24 +624,6 @@ function next(){
     index = 0;
   }
 
-  if (index === 55){
-    sparkleSFX.pause();
-    sparkleSFX.play();
-  }
-
-  if (index === 105){
-    sparkleSFX.pause();
-    sparkleSFX.play();
-  }
-
-  if (index === 63){
-    display="gallery";
-  }
-
-  if (index === 66){
-    display="animation";
-  }
-
   if (index === 10){ // 10
     popup1.show();
     switchBGM(popUpBGM, 0.3);
@@ -641,8 +648,21 @@ function next(){
     switchBGM(popUpBGM, 0.3);
   }
 
+  if (index === 55){
+    sparkleSFX.pause();
+    sparkleSFX.play();
+  }
+
+  if (index === 63){
+    display="gallery";
+  }
+
   if (index === 66){
     display="gallery";
+  }
+
+  if (index === 77){
+    display="animation";
   }
 
   if (index === 86){ // 86
@@ -653,6 +673,15 @@ function next(){
   if (index === 97){ // 97
     popup6.show();
     switchBGM(popUpBGM, 0.3);
+  }
+
+  if (index === 105){
+    sparkleSFX.pause();
+    sparkleSFX.play();
+  }
+
+  if (index >= 117 && index <= 145){
+    slider.sliderX = 950;
   }
 
   if (index === 120){ // 120
@@ -685,10 +714,6 @@ function next(){
     reflectionPopUp.showReflection();
   }
 
-  if (index >= 117 && index <= 145){
-    slider.sliderX = 950;
-  }
-
   if (index === 168){
     finalePopUp.show();
   }
@@ -697,8 +722,9 @@ function next(){
     popup11.show();
   }
 
-  const disableNext = [2, 4, 6, 12, 63, 65, 66, 77, 78, 80, 119];
+  const disableNext = [2, 4, 6, 12, 63, 65, 66, 77, 78, 80, 119, 125, 132];
   ui.nextButton.isDisabled = disableNext.includes(index);
+  sliderMoved = false;
 
   if (index === 6 || index === 7){
     slider.sliderX = slider.sliderMax;
@@ -762,6 +788,10 @@ function back(){
   if (index === 66){
     display="gallery";
   }
+
+  if (index === 77){
+      display="animation";
+    }
 
   if (index === 86){ // 86
     popup5.show();
