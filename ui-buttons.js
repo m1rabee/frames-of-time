@@ -2,6 +2,9 @@
 class UIButtons {
     constructor(){
 
+        this.idleTime = 0;
+        this.signifierActive = false;
+
         this.disabledVersion = 'assets/ui/disabled-v4.png';
         
         this.input = createInput('5', 'number');
@@ -36,7 +39,10 @@ class UIButtons {
         this.nextButton.size(30,30); 
         this.nextButton.style('cursor', 'pointer');
         this.nextButton.isDisabled = false;
-        this.nextButton.mousePressed(next);
+        this.nextButton.mousePressed(() => {
+          idleInteraction = true;
+          next();
+        });
         this.nextButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -48,9 +54,11 @@ class UIButtons {
       
         this.backButton = createImg('assets/ui/back.png', 'back');
         this.backButton.parent("game-container");
+        this.backButton.enabledVersion = 'assets/ui/back.png';
         this.backButton.position(320,780); 
         this.backButton.size(30,30); 
         this.backButton.style('cursor', 'pointer');
+        this.backButton.isDisabled = false;
         this.backButton.mousePressed(back);
         this.backButton.mouseOver(() => {
           hoverSFX.stop();
@@ -69,6 +77,7 @@ class UIButtons {
         this.removeButton.isDisabled = false;
         this.removeButton.enabledVersion = 'assets/ui/remove.png';
         this.removeButton.mousePressed(() => {
+          idleInteraction = true;
           removeFrame();
           this.removeClicked = true;
         });
@@ -89,6 +98,7 @@ class UIButtons {
         this.shuffleButton.isDisabled = false;
         this.shuffleButton.enabledVersion = 'assets/ui/shuffle.png';
         this.shuffleButton.mousePressed(() => {
+          idleInteraction = true;
           shuffleFrame();
           this.shuffleClicked = true;
         });
@@ -110,6 +120,7 @@ class UIButtons {
         this.resetButton.enabledVersion = 'assets/ui/reset.png';
         this.resetButton.disabledVersion = 'assets/ui/reset-disabled.png';
         this.resetButton.mousePressed(() => {
+          idleInteraction = true;
           resetFrame();
           this.resetClicked = true;
         });
@@ -130,7 +141,10 @@ class UIButtons {
         this.playButton.isDisabled = false;
         this.playButton.enabledVersion = 'assets/ui/play.png';
         this.playButton.disabledVersion = 'assets/ui/play-disabled.png';
-        this.playButton.mousePressed(play);
+        this.playButton.mousePressed(() => {
+          idleInteraction = true;
+          play();
+        });
         this.playButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -148,7 +162,10 @@ class UIButtons {
         this.pauseButton.isDisabled = false;
         this.pauseButton.enabledVersion = 'assets/ui/pause.png';
         this.pauseButton.disabledVersion = 'assets/ui/pause-disabled.png';
-        this.pauseButton.mousePressed(pause);
+        this.pauseButton.mousePressed(() => {
+          idleInteraction = true;
+          pause();
+        });
         this.pauseButton.mouseOver(() => {
           hoverSFX.stop();
           hoverSFX.play();
@@ -297,6 +314,13 @@ class UIButtons {
         );
 
         setButtonState(
+            this.backButton,
+            this.backButton.enabledVersion,
+            null,
+            this.backButton.isDisabled,
+        );
+
+        setButtonState(
             this.resetButton,
             this.resetButton.enabledVersion,
             this.resetButton.disabledVersion,
@@ -317,7 +341,18 @@ class UIButtons {
             this.pauseButton.isDisabled,
         );
 
+        this.updateIdleTime();
+
         }
+
+    updateIdleTime(){
+      this.idleTime++;
+    }
+
+    resetIdleTime(){
+      this.idleTime = 0;
+      this.signifierActive = false;
+    }
 
 }
 
@@ -327,7 +362,9 @@ function setButtonState(button, enabledVersion, disabledVersion, isDisabled){
     button.wasDisabled = isDisabled;
 
     if (isDisabled){
+      if (disabledVersion !== null){
         button.attribute("src", disabledVersion);
+      }
         button.style("pointer-events", "none");
         button.style("cursor", "default");
     } else {
