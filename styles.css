@@ -1,9 +1,27 @@
 body{
   margin: 0;
   overflow: hidden;
-  background: #361E29;
+  background: #3B1F2C;
 }
 
+#p5_loading {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#p5_loading img {
+  width: 300px;
+}
+
+#p5_loading p {
+  margin-top: 5px;
+  font-size: 25px;
+  color: #DFDFDF;
+}
 
 #game-container{
   position: absolute;
@@ -31,6 +49,12 @@ body{
 
 a.button1 {
   background-image: url(assets/experience.png);
+}
+
+.iosevka-charon-mono-regular {
+  font-family: "Iosevka Charon Mono", monospace;
+  font-weight: 400;
+  font-style: normal;
 }
 
 .im-fell-english-regular-italic {
