@@ -46,6 +46,7 @@ class Slider {
       
     if (onThumb) {
       this.isDragging = true;
+      idleInteraction = true;
     }
 
     // CHECK IF MOUSE IS ON TRACK
@@ -55,6 +56,7 @@ class Slider {
     if (this.clickableTrack && onTrack) {
       this.sliderX = constrain(mx, this.sliderMin, this.sliderMax);
       this.isDragging = true;
+      idleInteraction = true;
     }
     }
 
@@ -77,6 +79,8 @@ class Slider {
     }
     
     if (this.isDragging) {
+      sliderMoved = true;
+      
       let targetX = realMouseX;
       
       // DIRECTION CONTROL
